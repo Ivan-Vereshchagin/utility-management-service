@@ -1,4 +1,5 @@
 import logging
+from dataclasses import dataclass
 from io import BytesIO
 from threading import Lock
 from time import perf_counter
@@ -12,7 +13,9 @@ import pypdfium2 as pdfium
 from rapidocr import ModelType, OCRVersion, RapidOCR
 
 from app.auth import RegisterResponse, get_current_user
-from app.receipt_parser import ParsedReceipt, parse_receipt_text
+from app.receipt_layout import extract_charge_lines, merge_service_names
+from app.receipt_ocr import upright_image
+from app.receipt_parser import ParsedReceipt, ParsedServiceLine, parse_receipt_text
 
 
 router = APIRouter(prefix="/receipts", tags=["receipts"])
@@ -30,6 +33,7 @@ class PageText(BaseModel):
     number: int
     text: str
     source: Literal["embedded", "ocr"]
+    rotation: int = 0
 
 
 class PdfInspection(BaseModel):
@@ -42,7 +46,16 @@ class PdfInspection(BaseModel):
     parsed: ParsedReceipt
 
 
-def recognize_page(document: pdfium.PdfDocument, index: int) -> tuple[str, int, int]:
+@dataclass
+class RecognizedPage:
+    text: str
+    rendering_ms: int
+    recognition_ms: int
+    rotation: int
+    lines: list[ParsedServiceLine] | None
+
+
+def recognize_page(document: pdfium.PdfDocument, index: int) -> RecognizedPage:
     render_start = perf_counter()
     page = document[index]
     try:
@@ -53,8 +66,7 @@ def recognize_page(document: pdfium.PdfDocument, index: int) -> tuple[str, int, 
 
         bitmap = page.render(scale=scale)
         try:
-            image_bytes = BytesIO()
-            bitmap.to_pil().save(image_bytes, format="PNG")
+            image = bitmap.to_pil().copy()
         finally:
             bitmap.close()
     finally:
@@ -73,12 +85,18 @@ def recognize_page(document: pdfium.PdfDocument, index: int) -> tuple[str, int, 
                         "Rec.ocr_version": OCRVersion.PPOCRV5,
                     }
                 )
-            result = _ocr_engine(image_bytes.getvalue())
+            image, rotation = upright_image(_ocr_engine, image)
+            result = _ocr_engine(image, use_det=True, use_cls=True, use_rec=True)
     except Exception as exc:
         logger.exception("Не удалось распознать страницу PDF")
         raise HTTPException(status_code=503, detail="Не удалось распознать страницу PDF") from exc
     ocr_ms = round((perf_counter() - ocr_start) * 1000)
-    return "\n".join(result.txts or ()), render_ms, ocr_ms
+    texts = result.txts or ()
+    lines = None
+    if result.boxes is not None:
+        lines = extract_charge_lines(texts, result.boxes.tolist())
+        texts = merge_service_names(texts, result.boxes.tolist())
+    return RecognizedPage("\n".join(texts), render_ms, ocr_ms, rotation, lines)
 
 
 @router.post("/inspect-pdf", response_model=PdfInspection)
@@ -108,6 +126,7 @@ def inspect_pdf(
         extraction_ms = 0
         rendering_ms = 0
         recognition_ms = 0
+        service_lines: list[ParsedServiceLine] = []
         ocr_document: pdfium.PdfDocument | None = None
         try:
             for number, page in enumerate(reader.pages, start=1):
@@ -118,17 +137,24 @@ def inspect_pdf(
                 text = page.extract_text() or ""
                 extraction_ms += round((perf_counter() - extraction_start) * 1000)
                 source: Literal["embedded", "ocr"] = "embedded"
+                rotation = 0
+                layout_lines = None
                 if not text.strip():
                     if ocr_document is None:
                         ocr_document = pdfium.PdfDocument(content)
-                    text, render_ms, ocr_ms = recognize_page(ocr_document, number - 1)
-                    rendering_ms += render_ms
-                    recognition_ms += ocr_ms
+                    recognized = recognize_page(ocr_document, number - 1)
+                    text = recognized.text
+                    rotation = recognized.rotation
+                    layout_lines = recognized.lines
+                    rendering_ms += recognized.rendering_ms
+                    recognition_ms += recognized.recognition_ms
                     source = "ocr"
                 if len(text) > remaining:
                     text = text[:remaining]
                     truncated = True
-                pages.append(PageText(number=number, text=text, source=source))
+                    layout_lines = None
+                service_lines.extend(layout_lines if layout_lines is not None else parse_receipt_text(text).lines)
+                pages.append(PageText(number=number, text=text, source=source, rotation=rotation))
                 remaining -= len(text)
         finally:
             if ocr_document is not None:
@@ -138,7 +164,7 @@ def inspect_pdf(
     except (PdfReadError, pdfium.PdfiumError, ValueError, TypeError, OSError) as exc:
         raise HTTPException(status_code=422, detail="Не удалось прочитать PDF") from exc
 
-    parsed = parse_receipt_text("\n".join(page.text for page in pages))
+    parsed = parse_receipt_text("\n".join(page.text for page in pages), service_lines=service_lines)
     total_ms = round((perf_counter() - request_start) * 1000)
     return PdfInspection(
         filename=file.filename,

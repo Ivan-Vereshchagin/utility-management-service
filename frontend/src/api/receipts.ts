@@ -15,7 +15,7 @@ export type ParsedReceipt = {
 export type PdfInspection = {
   filename: string | null
   page_count: number
-  pages: { number: number; text: string; source: 'embedded' | 'ocr' }[]
+  pages: { number: number; text: string; source: 'embedded' | 'ocr'; rotation: number }[]
   status: 'text_found' | 'ocr_used' | 'needs_ocr'
   truncated: boolean
   timings_ms: Record<string, number>
