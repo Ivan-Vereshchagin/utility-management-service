@@ -1,6 +1,7 @@
-type ApiOptions = Omit<RequestInit, 'body'> & {
-  json?: unknown
-}
+type ApiOptions = Omit<RequestInit, 'body'> & (
+  | { json?: unknown; formData?: never }
+  | { formData: FormData; json?: never }
+)
 
 let accessToken: string | null = null
 
@@ -28,7 +29,7 @@ export async function apiRequest<T>(
   path: `/${string}`,
   options: ApiOptions = {},
 ): Promise<T> {
-  const { json, ...init } = options
+  const { json, formData, ...init } = options
   const headers = new Headers(init.headers)
   if (!headers.has('Accept')) {
     headers.set('Accept', 'application/json')
@@ -43,7 +44,7 @@ export async function apiRequest<T>(
   const response = await fetch(`/api${path}`, {
     ...init,
     headers,
-    body: json === undefined ? undefined : JSON.stringify(json),
+    body: formData ?? (json === undefined ? undefined : JSON.stringify(json)),
     credentials: 'same-origin',
   })
 

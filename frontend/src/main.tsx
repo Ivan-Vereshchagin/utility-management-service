@@ -10,6 +10,7 @@ import PropertyPage from './pages/PropertyPage.tsx'
 import PropertyStatisticsPage from './pages/PropertyStatisticsPage.tsx'
 import PropertiesPage from './pages/PropertiesPage.tsx'
 import RegisterPage from './pages/RegisterPage.tsx'
+import ReceiptImportPage from './pages/ReceiptImportPage.tsx'
 
 async function start() {
   await restoreSession()
@@ -23,6 +24,7 @@ async function start() {
           <Route path="/properties/:propertyId" element={<PropertyPage />} />
           <Route path="/properties/:propertyId/statistics" element={<PropertyStatisticsPage />} />
           <Route path="/properties/:propertyId/access" element={<PropertyAccessPage />} />
+          <Route path="/properties/:propertyId/receipts" element={<ReceiptImportPage />} />
           <Route path="/register" element={<RegisterPage />} />
           <Route path="*" element={<p>Страница не найдена</p>} />
         </Routes>

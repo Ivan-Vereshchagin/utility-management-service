@@ -6,6 +6,7 @@ import { ApiError, apiRequest, hasAccessToken, setAccessToken } from '../api/cli
 import type { Accrual } from '../api/accruals'
 import { roleLabels } from '../api/properties'
 import type { PropertySummary } from '../api/properties'
+import { formatSum } from '../utils/money'
 import AccrualCreateForm from './AccrualCreateForm'
 import AccrualDeleteButton from './AccrualDeleteButton'
 import AccrualEditForm from './AccrualEditForm'
@@ -23,6 +24,16 @@ const monthFormat = new Intl.DateTimeFormat('ru-RU', {
 function formatDate(value: string) {
   const [year, month, day] = value.split('-')
   return `${day}.${month}.${year}`
+}
+
+function groupServiceAmounts(lines: Accrual['lines']) {
+  const grouped = new Map<string, string[]>()
+  for (const line of lines) {
+    const amounts = grouped.get(line.service_type_code) ?? []
+    amounts.push(line.amount)
+    grouped.set(line.service_type_code, amounts)
+  }
+  return Array.from(grouped, ([code, amounts]) => ({ code, amount: formatSum(amounts) }))
 }
 
 function PropertyPage() {
@@ -233,6 +244,9 @@ function PropertyPage() {
             </div>
             <nav className="property-sections" aria-label="Разделы объекта">
               <Link to={`/properties/${property.id}/statistics`}>Статистика</Link>
+              {property.role !== 'reader' && (
+                <Link to={`/properties/${property.id}/receipts`}>Загрузить квитанцию</Link>
+              )}
               {property.role === 'owner' && (
                 <Link to={`/properties/${property.id}/access`}>Совместный доступ</Link>
               )}
@@ -345,12 +359,12 @@ function PropertyPage() {
                     )}</p>
                     {accrual.lines.length > 0 && (
                       <ul className="accrual-lines">
-                        {accrual.lines.map((line) => (
-                          <li key={line.id}>
+                        {groupServiceAmounts(accrual.lines).map((service) => (
+                          <li key={service.code}>
                             <span>
-                              {serviceNames[line.service_type_code] ?? line.service_type_code}
+                              {serviceNames[service.code] ?? service.code}
                             </span>
-                            <span>{rubles.format(Number(line.amount))}</span>
+                            <span>{service.amount}</span>
                           </li>
                         ))}
                       </ul>

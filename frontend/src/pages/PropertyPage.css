@@ -489,6 +489,15 @@
   color: var(--text-h);
 }
 
+.accrual-create-fields {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
 .accrual-create-form input,
 .accrual-create-form select {
   padding: 10px 12px;
