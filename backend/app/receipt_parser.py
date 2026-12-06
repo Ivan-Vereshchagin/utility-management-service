@@ -37,7 +37,7 @@ INLINE_SERVICE_ROW = re.compile(
 )
 SERVICE_ALIASES = {
     "cold_water": {"холодная вода", "холодное водоснабжение", "хвс"},
-    "hot_water": {"горячая вода", "горячее водоснабжение", "гвс", "хвс на гвс", "тэ на гвс", "подогрев воды", "нагрев хвс для нужд гвс"},
+    "hot_water": {"горячая вода", "горячее водоснабжение", "гвс", "хвс на гвс", "хвс для гвс", "тэ на гвс", "подогрев воды", "подогрев гвс", "нагрев хвс для нужд гвс"},
     "sewerage": {"водоотведение", "отведение сточных вод", "канализация"},
     "electricity": {"электроэнергия", "электроснабжение"},
     "heating": {"отопление"},
@@ -45,7 +45,7 @@ SERVICE_ALIASES = {
     "waste": {"обращение с тко", "вывоз тко", "вывоз мусора"},
     "capital_repairs": {"капитальный ремонт", "взнос на капитальный ремонт"},
     "housing": {
-        "содержание и текущий ремонт", "текущий ремонт", "содержание общедомового имущества",
+        "содержание и текущий ремонт", "содержание и тек.рем", "текущий ремонт", "содержание общедомового имущества",
         "содержание жилого помещения", "обслуживание лифта",
         "содержание общего имущества в", "содержание общего имущества в мкд", "текущий ремонт общего",
         "текущий ремонт общего имущества", "эксплуатация опу электроэн", "эксплуатация опу хвс",
@@ -103,7 +103,8 @@ def is_measurement_unit(value: str) -> bool:
 def service_code(label: str) -> str | None:
     normalized = normalize_label(label)
     normalized = re.sub(r"\s*\((?:день|ночь)\)$", "", normalized)
-    normalized = re.sub(r"^сои\s*[-–—]?\s*", "", normalized)
+    normalized = re.sub(r"^(?:сои|одн)\s*[-–—]?\s*", "", normalized)
+    normalized = re.sub(r"\s+(?:на\s+)?одн$", "", normalized)
     resource = re.fullmatch(r"ком\.?\s*ресурс\s+(.+?)\s+на\s+сод\.?\s*общ\.?\s*им[-.]ва", normalized)
     if resource:
         normalized = resource.group(1)
@@ -127,9 +128,10 @@ def parse_money(value: str) -> Decimal | None:
 def find_total(lines: list[str]) -> str | None:
     inline: list[Decimal] = []
     adjacent: list[Decimal] = []
+    month_names = "|".join(MONTHS)
     for index, line in enumerate(lines):
         match = re.fullmatch(
-            r"(?:начислено(?:\s+за\s+(?:текущий месяц|расчетный период))?|к оплате за текущий месяц)\s*:?\s*(.*)",
+            rf"(?:начислено(?:\s+за\s+(?:текущий месяц|расчетный период|(?:{month_names})\s+\d{{4}}))?|к оплате за текущий месяц)\s*:?\s*(.*)",
             line, re.IGNORECASE,
         )
         if not match:

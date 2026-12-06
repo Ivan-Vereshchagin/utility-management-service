@@ -15,6 +15,7 @@ from rapidocr import ModelType, OCRVersion, RapidOCR
 from app.auth import RegisterResponse, get_current_user
 from app.receipt_layout import extract_charge_lines, merge_service_names
 from app.receipt_ocr import upright_image
+from app.receipt_pdf import embedded_text_layout
 from app.receipt_parser import ParsedReceipt, ParsedServiceLine, parse_receipt_text
 
 
@@ -127,7 +128,7 @@ def inspect_pdf(
         rendering_ms = 0
         recognition_ms = 0
         service_lines: list[ParsedServiceLine] = []
-        ocr_document: pdfium.PdfDocument | None = None
+        pdfium_document: pdfium.PdfDocument | None = None
         try:
             for number, page in enumerate(reader.pages, start=1):
                 if remaining == 0:
@@ -140,15 +141,22 @@ def inspect_pdf(
                 rotation = 0
                 layout_lines = None
                 if not text.strip():
-                    if ocr_document is None:
-                        ocr_document = pdfium.PdfDocument(content)
-                    recognized = recognize_page(ocr_document, number - 1)
+                    if pdfium_document is None:
+                        pdfium_document = pdfium.PdfDocument(content)
+                    recognized = recognize_page(pdfium_document, number - 1)
                     text = recognized.text
                     rotation = recognized.rotation
                     layout_lines = recognized.lines
                     rendering_ms += recognized.rendering_ms
                     recognition_ms += recognized.recognition_ms
                     source = "ocr"
+                else:
+                    layout_start = perf_counter()
+                    if pdfium_document is None:
+                        pdfium_document = pdfium.PdfDocument(content)
+                    layout_texts, layout_boxes = embedded_text_layout(pdfium_document, number - 1)
+                    layout_lines = extract_charge_lines(layout_texts, layout_boxes)
+                    extraction_ms += round((perf_counter() - layout_start) * 1000)
                 if len(text) > remaining:
                     text = text[:remaining]
                     truncated = True
@@ -157,8 +165,8 @@ def inspect_pdf(
                 pages.append(PageText(number=number, text=text, source=source, rotation=rotation))
                 remaining -= len(text)
         finally:
-            if ocr_document is not None:
-                ocr_document.close()
+            if pdfium_document is not None:
+                pdfium_document.close()
     except HTTPException:
         raise
     except (PdfReadError, pdfium.PdfiumError, ValueError, TypeError, OSError) as exc:
