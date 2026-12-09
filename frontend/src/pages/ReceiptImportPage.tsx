@@ -25,6 +25,7 @@ function ReceiptImport({ property, onUnauthorized, onNotFound }: Props) {
   const [error, setError] = useState<string | null>(null)
   const [addressConfirmed, setAddressConfirmed] = useState(false)
   const request = useRef<AbortController | null>(null)
+  const fileInput = useRef<HTMLInputElement | null>(null)
 
   useEffect(() => () => {
     request.current?.abort()
@@ -92,6 +93,7 @@ function ReceiptImport({ property, onUnauthorized, onNotFound }: Props) {
     setPending(false)
     setInspection(null)
     setFile(null)
+    if (fileInput.current) fileInput.current.value = ''
     setPreviewUrl(null)
     setAddressConfirmed(false)
     setError(null)
@@ -110,6 +112,7 @@ function ReceiptImport({ property, onUnauthorized, onNotFound }: Props) {
           <label htmlFor="receipt-file">Файл квитанции</label>
           <input
             id="receipt-file"
+            ref={fileInput}
             type="file"
             accept="application/pdf,.pdf"
             required
