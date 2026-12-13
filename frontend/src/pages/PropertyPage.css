@@ -548,8 +548,8 @@
 }
 
 .accrual-create-actions {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 10px;
 }
 
@@ -590,7 +590,7 @@
   font: inherit;
 }
 
-.accrual-filter input[data-empty="true"]:not(:focus)::-webkit-datetime-edit {
+.property-page input[data-empty="true"]:not(:focus)::-webkit-datetime-edit {
   opacity: 0;
 }
 

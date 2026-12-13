@@ -173,6 +173,8 @@ function AccrualCreateForm({
     }
   }
 
+  const monthValue = accountingMonth ?? periodEnd.slice(0, 7)
+
   return (
     <form id="accrual-create-form" className="accrual-create-form" onSubmit={handleSubmit}>
       <fieldset className="accrual-create-fields" disabled={pending}>
@@ -181,6 +183,7 @@ function AccrualCreateForm({
           id="accrual-period-start"
           type="date"
           value={periodStart}
+          data-empty={periodStart === ''}
           onChange={(event) => setPeriodStart(event.target.value)}
           required
         />
@@ -189,6 +192,7 @@ function AccrualCreateForm({
           id="accrual-period-end"
           type="date"
           value={periodEnd}
+          data-empty={periodEnd === ''}
           onChange={(event) => setPeriodEnd(event.target.value)}
           required
         />
@@ -197,7 +201,8 @@ function AccrualCreateForm({
           <input
             id="accrual-accounting-month"
             type="month"
-            value={accountingMonth ?? periodEnd.slice(0, 7)}
+            value={monthValue}
+            data-empty={monthValue === ''}
             onChange={(event) => setAccountingMonth(event.target.value)}
             required
           />

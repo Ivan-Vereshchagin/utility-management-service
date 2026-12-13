@@ -195,6 +195,6 @@
   }
 
   .receipt-import .accrual-create-actions {
-    flex-direction: column;
+    grid-template-columns: minmax(0, 1fr);
   }
 }
