@@ -7,6 +7,9 @@
   --accent: #aa3bff;
   --accent-bg: rgba(170, 59, 255, 0.1);
   --accent-border: rgba(170, 59, 255, 0.5);
+  --button-bg: #176b64;
+  --button-hover-bg: #11554f;
+  --button-text: #fff;
   --social-bg: rgba(244, 243, 236, 0.5);
   --shadow:
     rgba(0, 0, 0, 0.1) 0 10px 15px -3px, rgba(0, 0, 0, 0.05) 0 4px 6px -2px;
@@ -100,14 +103,31 @@ code,
   font-family: var(--mono);
   display: inline-flex;
   border-radius: 4px;
-  color: var(--text-h);
 }
 
 code {
+  color: var(--text-h);
   font-size: 15px;
   line-height: 135%;
   padding: 4px 8px;
   background: var(--code-bg);
+}
+
+button,
+.property-page .property-sections a {
+  background-color: var(--button-bg);
+  color: var(--button-text);
+}
+
+button:not(:disabled):hover,
+.property-page .property-sections a:hover {
+  background-color: var(--button-hover-bg);
+}
+
+button:focus-visible,
+.property-page .property-sections a:focus-visible {
+  outline: 2px solid var(--button-bg);
+  outline-offset: 3px;
 }
 
 body:has(.auth-page, .properties-page, .property-page) {
