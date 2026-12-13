@@ -94,30 +94,30 @@ function MonthlyStatistics({
 
   return (
     <ul className="monthly-chart" aria-label="Начисления по месяцам">
-        {totals.map((item) => {
-          const amount = Number(item.total_amount)
-          return (
-            <li key={item.month}>
-              <button
-                className="monthly-chart-option"
-                type="button"
-                aria-pressed={selectedMonth === item.month}
-                onClick={() => setSelectedMonth(item.month)}
-              >
-                <span>{monthFormat.format(new Date(`${item.month}T00:00:00Z`))}</span>
-                <div className="monthly-chart-track" aria-hidden="true">
-                  <div
-                    className="monthly-chart-bar"
-                    style={{ width: maximum > 0 && amount > 0
-                      ? `${Math.max(1, amount / maximum * 100)}%`
-                      : '0%' }}
-                  />
-                </div>
-                <strong>{rubles.format(amount)}</strong>
-              </button>
-            </li>
-          )
-        })}
+      {totals.map((item) => {
+        const amount = Number(item.total_amount)
+        return (
+          <li key={item.month}>
+            <button
+              className="monthly-chart-option"
+              type="button"
+              aria-pressed={selectedMonth === item.month}
+              onClick={() => setSelectedMonth(item.month)}
+            >
+              <span>{monthFormat.format(new Date(`${item.month}T00:00:00Z`))}</span>
+              <div className="monthly-chart-track" aria-hidden="true">
+                <div
+                  className="monthly-chart-bar"
+                  style={{ width: maximum > 0 && amount > 0
+                    ? `${Math.max(1, amount / maximum * 100)}%`
+                    : '0%' }}
+                />
+              </div>
+              <strong>{rubles.format(amount)}</strong>
+            </button>
+          </li>
+        )
+      })}
     </ul>
   )
 }

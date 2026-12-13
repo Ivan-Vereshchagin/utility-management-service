@@ -65,7 +65,7 @@ function PropertySectionShell({ title, ownerOnly = false, showPropertySubtitle =
   return (
     <main className="property-page">
       <nav className="property-top-nav" aria-label="Навигация по объекту">
-        <Link to="/properties">← Все объекты</Link>
+        <Link to="/properties">Все объекты</Link>
         {validId && <Link to={`/properties/${id}`}>К объекту</Link>}
       </nav>
       {!authorized || expired ? (

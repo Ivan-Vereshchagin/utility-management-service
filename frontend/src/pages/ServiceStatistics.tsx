@@ -101,24 +101,24 @@ function ServiceStatistics({ propertyId, reload, month, onUnauthorized, onNotFou
 
   return (
     <div className="service-distribution-content">
-        <div
-          className="service-pie"
-          style={{ background: `conic-gradient(${sectors.join(', ')})` }}
-          aria-hidden="true"
-        />
-        <ul className="service-legend">
-          {totals.map((item) => {
-            const amount = Number(item.total_amount)
-            const color = serviceColors[item.service_type_code ?? 'unallocated'] ?? '#64748b'
-            return (
-              <li key={item.service_type_code ?? 'unallocated'}>
-                <span className="service-legend-color" style={{ backgroundColor: color }} aria-hidden="true" />
-                <span>{item.name}</span>
-                <strong>{rubles.format(amount)} · {percentFormat.format(amount / overall * 100)}%</strong>
-              </li>
-            )
-          })}
-        </ul>
+      <div
+        className="service-pie"
+        style={{ background: `conic-gradient(${sectors.join(', ')})` }}
+        aria-hidden="true"
+      />
+      <ul className="service-legend">
+        {totals.map((item) => {
+          const amount = Number(item.total_amount)
+          const color = serviceColors[item.service_type_code ?? 'unallocated'] ?? '#64748b'
+          return (
+            <li key={item.service_type_code ?? 'unallocated'}>
+              <span className="service-legend-color" style={{ backgroundColor: color }} aria-hidden="true" />
+              <span>{item.name}</span>
+              <strong>{rubles.format(amount)} · {percentFormat.format(amount / overall * 100)}%</strong>
+            </li>
+          )
+        })}
+      </ul>
     </div>
   )
 }

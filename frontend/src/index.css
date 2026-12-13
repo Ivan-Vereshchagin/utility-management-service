@@ -114,18 +114,18 @@ code {
 }
 
 button,
-.property-page .property-sections a {
+.property-page :is(.property-sections, .property-top-nav) a {
   background-color: var(--button-bg);
   color: var(--button-text);
 }
 
 button:not(:disabled):hover,
-.property-page .property-sections a:hover {
+.property-page :is(.property-sections, .property-top-nav) a:hover {
   background-color: var(--button-hover-bg);
 }
 
 button:focus-visible,
-.property-page .property-sections a:focus-visible {
+.property-page :is(.property-sections, .property-top-nav) a:focus-visible {
   outline: 2px solid var(--button-bg);
   outline-offset: 3px;
 }

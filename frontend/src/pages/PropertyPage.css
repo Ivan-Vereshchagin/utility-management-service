@@ -69,7 +69,8 @@
   margin: 24px 0;
 }
 
-.property-sections a {
+.property-sections a,
+.property-top-nav a {
   padding: 10px 16px;
   border-radius: 6px;
   text-decoration: none;

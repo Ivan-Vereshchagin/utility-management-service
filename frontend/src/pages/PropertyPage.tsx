@@ -219,7 +219,7 @@ function PropertyPage() {
   return (
     <main className="property-page">
       <nav className="property-top-nav" aria-label="Навигация по объекту">
-        <Link to="/properties">← Все объекты</Link>
+        <Link to="/properties">Все объекты</Link>
       </nav>
       {!authorized || expired ? (
         <p>Войдите в аккаунт, чтобы увидеть объект. <Link to="/login">Войти</Link></p>
