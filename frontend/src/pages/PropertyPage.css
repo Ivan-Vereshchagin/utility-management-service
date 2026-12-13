@@ -627,10 +627,6 @@
   margin-top: 16px;
 }
 
-.accrual-card-actions > .accrual-delete-button {
-  margin-left: 10px;
-}
-
 .accrual-delete-confirmation {
   margin-top: 16px;
   padding: 16px;
@@ -674,6 +670,20 @@
   display: flex;
   flex-wrap: wrap;
   gap: 10px;
+}
+
+.accrual-edit-form + .accrual-edit-actions {
+  margin-top: 16px;
+}
+
+.property-page .accrual-edit-actions > button {
+  margin-top: 0;
+}
+
+.accrual-edit-actions > .accrual-delete-confirmation {
+  flex-basis: 100%;
+  box-sizing: border-box;
+  margin-top: 0;
 }
 
 .accrual-heading,

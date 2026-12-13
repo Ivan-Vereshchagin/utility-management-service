@@ -379,12 +379,14 @@ function PropertyPage() {
                           propertyId={property.id}
                           onUpdated={retryAccruals}
                           onUnauthorized={handleUnauthorized}
-                        />
-                        <AccrualDeleteButton
-                          accrualId={accrual.id}
-                          propertyId={property.id}
-                          onDeleted={retryAccruals}
-                          onUnauthorized={handleUnauthorized}
+                          deleteAction={(
+                            <AccrualDeleteButton
+                              accrualId={accrual.id}
+                              propertyId={property.id}
+                              onDeleted={retryAccruals}
+                              onUnauthorized={handleUnauthorized}
+                            />
+                          )}
                         />
                       </div>
                     )}

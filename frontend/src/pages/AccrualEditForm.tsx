@@ -1,5 +1,5 @@
-import { useEffect, useRef, useState } from 'react'
-import type { FormEvent } from 'react'
+import { useEffect, useId, useRef, useState } from 'react'
+import type { FormEvent, ReactNode } from 'react'
 
 import { ApiError, apiRequest } from '../api/client'
 import type { Accrual } from '../api/accruals'
@@ -9,6 +9,7 @@ type Props = {
   propertyId: number
   onUpdated: () => void
   onUnauthorized: () => void
+  deleteAction?: ReactNode
 }
 
 type ServiceType = { code: string; name: string }
@@ -38,7 +39,8 @@ function initialLines(accrual: Accrual): LineDraft[] {
   }))
 }
 
-function AccrualEditForm({ accrual, propertyId, onUpdated, onUnauthorized }: Props) {
+function AccrualEditForm({ accrual, propertyId, onUpdated, onUnauthorized, deleteAction }: Props) {
+  const formId = useId()
   const nextLineId = useRef(0)
   const [open, setOpen] = useState(false)
   const [periodStart, setPeriodStart] = useState(accrual.period_start)
@@ -187,16 +189,14 @@ function AccrualEditForm({ accrual, propertyId, onUpdated, onUnauthorized }: Pro
     }
   }
 
-  if (!open) {
-    return <button type="button" onClick={() => {
-      setServiceTypes(null)
-      setServiceError(null)
-      setOpen(true)
-    }}>Редактировать</button>
+  function startEditing() {
+    setServiceTypes(null)
+    setServiceError(null)
+    setOpen(true)
   }
 
-  return (
-    <form className="accrual-edit-form" onSubmit={handleSubmit}>
+  const form = open ? (
+    <form id={formId} className="accrual-edit-form" onSubmit={handleSubmit}>
       <label htmlFor={`edit-accrual-start-${accrual.id}`}>Начало периода</label>
       <input
         id={`edit-accrual-start-${accrual.id}`}
@@ -302,13 +302,26 @@ function AccrualEditForm({ accrual, propertyId, onUpdated, onUnauthorized }: Pro
         <p>Без разбивки по услугам: {rubles.format(remainingKopeks / 100)}</p>
       )}
       {error && <p className="property-error" role="alert">{error}</p>}
-      <div className="accrual-edit-actions">
-        <button type="submit" disabled={pending || (lines.length > 0 && serviceTypes === null)}>
-          {pending ? 'Сохраняем…' : 'Сохранить'}
-        </button>
-        <button type="button" disabled={pending} onClick={cancel}>Отмена</button>
-      </div>
     </form>
+  ) : null
+
+  return (
+    <>
+      {form}
+      <div className="accrual-edit-actions">
+        {open ? (
+          <>
+            <button type="submit" form={formId} disabled={pending || (lines.length > 0 && serviceTypes === null)}>
+              {pending ? 'Сохраняем…' : 'Сохранить'}
+            </button>
+            <button type="button" disabled={pending} onClick={cancel}>Отмена</button>
+          </>
+        ) : (
+          <button type="button" onClick={startEditing}>Редактировать</button>
+        )}
+        {deleteAction}
+      </div>
+    </>
   )
 }
 
