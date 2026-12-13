@@ -24,36 +24,48 @@
   text-align: center;
 }
 
-.receipt-upload input[type="file"] {
-  box-sizing: border-box;
-  width: 100%;
-  min-width: 0;
+.receipt-file-picker {
+  position: relative;
+  display: grid;
+  place-items: center;
   padding: 16px;
   border: 1px dashed var(--accent-border);
   border-radius: 8px;
   background: var(--bg);
-  color: var(--text-h);
-  font: inherit;
 }
 
-.receipt-upload input[type="file"]::file-selector-button {
-  margin-inline-end: 10px;
-  padding: 6px 10px;
-  border: 0;
+.receipt-file-picker input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  clip-path: inset(50%);
+}
+
+.receipt-file-picker label {
+  padding: 10px 12px;
   border-radius: 6px;
   background-color: var(--button-bg);
   color: var(--button-text);
-  font: inherit;
   cursor: pointer;
 }
 
-.receipt-upload input[type="file"]:not(:disabled)::file-selector-button:hover {
+.receipt-file-picker input:not(:disabled) + label:hover {
   background-color: var(--button-hover-bg);
 }
 
-.receipt-upload input[type="file"]:disabled::file-selector-button {
+.receipt-file-picker input:focus-visible + label {
+  outline: 2px solid var(--button-bg);
+  outline-offset: 3px;
+}
+
+.receipt-file-picker input:disabled + label {
   opacity: 0.6;
   cursor: wait;
+}
+
+.receipt-file-name {
+  overflow-wrap: anywhere;
 }
 
 .receipt-actions,

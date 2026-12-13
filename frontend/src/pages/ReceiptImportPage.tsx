@@ -108,20 +108,22 @@ function ReceiptImport({ property, onUnauthorized, onNotFound }: Props) {
       {!inspection ? (
         <form className="receipt-upload" onSubmit={inspect} aria-busy={pending}>
           <h2>Выберите квитанцию</h2>
-          <p>PDF до 10 МБ, от 1 до 10 страниц. Распознавание скана может занять больше минуты.</p>
-          <label htmlFor="receipt-file">Файл квитанции</label>
-          <input
-            id="receipt-file"
-            ref={fileInput}
-            type="file"
-            accept="application/pdf,.pdf"
-            required
-            disabled={pending}
-            onChange={(event) => {
-              setFile(event.target.files?.[0] ?? null)
-              setError(null)
-            }}
-          />
+          <div className="receipt-file-picker">
+            <input
+              id="receipt-file"
+              ref={fileInput}
+              type="file"
+              accept="application/pdf,.pdf"
+              required
+              disabled={pending}
+              onChange={(event) => {
+                setFile(event.target.files?.[0] ?? null)
+                setError(null)
+              }}
+            />
+            <label htmlFor="receipt-file">Выберите файл</label>
+          </div>
+          {file && <p className="receipt-file-name">{file.name}</p>}
           {error && <p className="property-error" role="alert">{error}</p>}
           {pending && (
             <div className="receipt-processing" role="status">
@@ -190,7 +192,7 @@ function ReceiptImport({ property, onUnauthorized, onNotFound }: Props) {
 
 function ReceiptImportPage() {
   return (
-    <PropertySectionShell title="Загрузка квитанции">
+    <PropertySectionShell title="Загрузка квитанции" showPropertySubtitle={false}>
       {(property, onUnauthorized, onNotFound) => (
         <ReceiptImport key={property.id} property={property} onUnauthorized={onUnauthorized} onNotFound={onNotFound} />
       )}

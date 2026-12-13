@@ -9,6 +9,7 @@ import './PropertyPage.css'
 type Props = {
   title: string
   ownerOnly?: boolean
+  showPropertySubtitle?: boolean
   children: (
     property: PropertySummary,
     onUnauthorized: () => void,
@@ -16,7 +17,7 @@ type Props = {
   ) => ReactNode
 }
 
-function PropertySectionShell({ title, ownerOnly = false, children }: Props) {
+function PropertySectionShell({ title, ownerOnly = false, showPropertySubtitle = true, children }: Props) {
   const { propertyId } = useParams()
   const id = Number(propertyId)
   const validId = Number.isSafeInteger(id) && id > 0
@@ -81,7 +82,9 @@ function PropertySectionShell({ title, ownerOnly = false, children }: Props) {
       ) : (
         <>
           <h1 className="property-section-title">{title}</h1>
-          <p className="property-section-subtitle">{property.name || property.address}</p>
+          {showPropertySubtitle && (
+            <p className="property-section-subtitle">{property.name || property.address}</p>
+          )}
           {ownerOnly && property.role !== 'owner' ? (
             <p role="alert">Раздел доступен только владельцу объекта.</p>
           ) : children(property, onUnauthorized, onNotFound)}

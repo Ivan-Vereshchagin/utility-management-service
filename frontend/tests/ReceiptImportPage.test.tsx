@@ -94,7 +94,7 @@ function renderPage(path = '/properties/7/receipts') {
 type User = ReturnType<typeof userEvent.setup>
 
 async function chooseFile(user: User, file = new File(['%PDF-тест'], 'квитанция.pdf', { type: 'application/pdf' })) {
-  const input = await screen.findByLabelText('Файл квитанции')
+  const input = await screen.findByLabelText('Выберите файл')
   await user.upload(input, file)
   // jsdom проверяет внутренний FileList и не видит файл, выбранный через user-event.
   // Отключаем только нативную проверку этой формы; проверки приложения остаются реальными.
@@ -119,7 +119,7 @@ describe('Доступ и выбор PDF', () => {
     setAccessToken(null)
     renderPage()
     expect(screen.getByRole('link', { name: 'Войти' })).toHaveAttribute('href', '/login')
-    expect(screen.queryByLabelText('Файл квитанции')).not.toBeInTheDocument()
+    expect(screen.queryByLabelText('Выберите файл')).not.toBeInTheDocument()
     expect(request).not.toHaveBeenCalled()
   })
 
@@ -127,7 +127,7 @@ describe('Доступ и выбор PDF', () => {
     request.mockResolvedValueOnce({ ...property, role: 'reader' })
     renderPage()
     expect(await screen.findByRole('alert')).toHaveTextContent('Загрузка квитанций доступна владельцу и редактору')
-    expect(screen.queryByLabelText('Файл квитанции')).not.toBeInTheDocument()
+    expect(screen.queryByLabelText('Выберите файл')).not.toBeInTheDocument()
     expect(inspect).not.toHaveBeenCalled()
     expect(save).not.toHaveBeenCalled()
   })
@@ -135,7 +135,7 @@ describe('Доступ и выбор PDF', () => {
   it.each(['owner', 'editor'] as const)('разрешает загрузку для роли %s и ждёт выбора файла', async (role) => {
     request.mockResolvedValueOnce({ ...property, role })
     renderPage()
-    expect(await screen.findByLabelText('Файл квитанции')).toHaveAttribute('accept', 'application/pdf,.pdf')
+    expect(await screen.findByLabelText('Выберите файл')).toHaveAttribute('accept', 'application/pdf,.pdf')
     expect(screen.getByRole('button', { name: 'Распознать квитанцию' })).toBeDisabled()
     expect(screen.getByRole('link', { name: 'К объекту' })).toHaveAttribute('href', '/properties/7')
   })
@@ -160,7 +160,7 @@ describe('Доступ и выбор PDF', () => {
 
   it('отклоняет расширение не PDF даже при обходе фильтра выбора файла', async () => {
     const { user } = renderPage()
-    const input = await screen.findByLabelText('Файл квитанции')
+    const input = await screen.findByLabelText('Выберите файл')
     const unfilteredUser = userEvent.setup({ applyAccept: false })
     await unfilteredUser.upload(input, new File(['текст'], 'квитанция.txt'))
     fireEvent.submit(input.closest('form')!)
@@ -412,7 +412,7 @@ describe('Проверка черновика и подтверждение', ()
     await user.click(screen.getByLabelText(confirmLabel))
     await user.click(screen.getByRole('button', { name: 'Отмена' }))
     expect(screen.getByRole('button', { name: 'Распознать квитанцию' })).toBeDisabled()
-    expect((screen.getByLabelText('Файл квитанции') as HTMLInputElement).files).toHaveLength(0)
+    expect((screen.getByLabelText('Выберите файл') as HTMLInputElement).files).toHaveLength(0)
     expect(revokeUrl).toHaveBeenCalledWith('blob:receipt-1')
     await chooseFile(user)
     await user.click(screen.getByRole('button', { name: 'Распознать квитанцию' }))
