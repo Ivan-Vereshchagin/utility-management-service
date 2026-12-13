@@ -17,10 +17,8 @@
 
 .receipt-upload > h2,
 .receipt-upload > p,
-.receipt-review > h2,
 .receipt-review > p,
-.receipt-draft > h2,
-.receipt-draft > p {
+.receipt-draft > h2 {
   text-align: center;
 }
 
@@ -124,8 +122,9 @@
 
 .receipt-confirm-address {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   gap: 10px;
+  margin-top: 12px;
   color: var(--text-h);
 }
 
@@ -133,7 +132,7 @@
   flex: 0 0 auto;
   width: 18px;
   height: 18px;
-  margin-top: 4px;
+  margin: 0;
   accent-color: var(--accent);
 }
 

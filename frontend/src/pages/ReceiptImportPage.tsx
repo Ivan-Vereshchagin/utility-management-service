@@ -140,10 +140,7 @@ function ReceiptImport({ property, onUnauthorized, onNotFound }: Props) {
         </form>
       ) : (
         <>
-          <section className="receipt-review" aria-labelledby="receipt-review-title">
-            <h2 id="receipt-review-title">Проверьте результат</h2>
-            <p>{inspection.filename ?? file?.name} · Страниц: {inspection.page_count}</p>
-            <p>Исправьте ошибки распознавания. Начисление создастся после вашего подтверждения.</p>
+          <section className="receipt-review" aria-label="Результат распознавания">
             {inspection.status === 'needs_ocr' && (
               <p className="receipt-warning" role="status">Текст не удалось распознать. Заполните начисление вручную по документу.</p>
             )}
@@ -151,17 +148,22 @@ function ReceiptImport({ property, onUnauthorized, onNotFound }: Props) {
               <p className="receipt-warning" role="status">Обработана только часть текста. Проверьте период, общую сумму и все услуги по документу.</p>
             )}
             <dl className="receipt-addresses">
-              <div><dt>Адрес выбранного объекта</dt><dd>{property.address}</dd></div>
+              <div>
+                <dt>Адрес выбранного объекта</dt>
+                <dd>
+                  {property.address}
+                  <label className="receipt-confirm-address">
+                    <input
+                      type="checkbox"
+                      checked={addressConfirmed}
+                      onChange={(event) => setAddressConfirmed(event.target.checked)}
+                    />
+                    <span>Подтвердить адрес</span>
+                  </label>
+                </dd>
+              </div>
               <div><dt>Адрес из квитанции</dt><dd>{inspection.parsed.address ?? 'Не удалось определить'}</dd></div>
             </dl>
-            <label className="receipt-confirm-address">
-              <input
-                type="checkbox"
-                checked={addressConfirmed}
-                onChange={(event) => setAddressConfirmed(event.target.checked)}
-              />
-              <span>Подтверждаю, что квитанция относится к этому объекту</span>
-            </label>
             {previewUrl && (
               <details className="receipt-document">
                 <summary>Посмотреть PDF</summary>
@@ -172,7 +174,6 @@ function ReceiptImport({ property, onUnauthorized, onNotFound }: Props) {
           </section>
           <section className="receipt-draft" aria-labelledby="receipt-draft-title">
             <h2 id="receipt-draft-title">Начисление</h2>
-            <p>Разбивка может быть неполной. Распределите остаток вручную или сохраните его без категории.</p>
             <AccrualCreateForm
               propertyId={property.id}
               initialValues={inspection.parsed}

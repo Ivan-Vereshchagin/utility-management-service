@@ -26,7 +26,7 @@ const services = [
   { code: 'hot_water', name: 'Горячая вода' },
   { code: 'cold_water', name: 'Холодная вода' },
 ]
-const confirmLabel = 'Подтверждаю, что квитанция относится к этому объекту'
+const confirmLabel = 'Подтвердить адрес'
 const submitLabel = 'Подтвердить и создать начисление'
 
 function inspection(): PdfInspection {
@@ -155,7 +155,7 @@ describe('Доступ и выбор PDF', () => {
     expect(options.signal!.aborted).toBe(false)
     expect(save).not.toHaveBeenCalled()
     await act(async () => { pending.resolve(inspection()) })
-    expect(await screen.findByRole('heading', { name: 'Проверьте результат' })).toBeInTheDocument()
+    expect(await screen.findByRole('region', { name: 'Результат распознавания' })).toBeInTheDocument()
   })
 
   it('отклоняет расширение не PDF даже при обходе фильтра выбора файла', async () => {
@@ -182,7 +182,7 @@ describe('Доступ и выбор PDF', () => {
     const { user } = renderPage()
     await chooseFile(user, new File([new Uint8Array(10 * 1024 * 1024)], 'квитанция.pdf', { type: 'application/pdf' }))
     await user.click(screen.getByRole('button', { name: 'Распознать квитанцию' }))
-    await screen.findByRole('heading', { name: 'Проверьте результат' })
+    await screen.findByRole('region', { name: 'Результат распознавания' })
     expect(inspect).toHaveBeenCalledOnce()
     expect(save).not.toHaveBeenCalled()
   })
@@ -200,7 +200,7 @@ describe('Ожидание, ошибки и отмена распознаван�
     expect(screen.getByRole('button', { name: 'Распознаём…' })).toBeDisabled()
     expect(screen.getByRole('status')).toHaveTextContent('Прошло 0 с.')
     await act(async () => { pending.resolve(inspection()) })
-    await screen.findByRole('heading', { name: 'Проверьте результат' })
+    await screen.findByRole('region', { name: 'Результат распознавания' })
     expect(screen.queryByText(/Распознаём квитанцию…/)).not.toBeInTheDocument()
   })
 
@@ -217,7 +217,7 @@ describe('Ожидание, ошибки и отмена распознаван�
     await act(async () => { await vi.advanceTimersByTimeAsync(5000) })
     expect(screen.getByRole('status')).toHaveTextContent('Прошло 5 с.')
     await act(async () => { pending.resolve(inspection()) })
-    expect(screen.getByRole('heading', { name: 'Проверьте результат' })).toBeInTheDocument()
+    expect(screen.getByRole('region', { name: 'Результат распознавания' })).toBeInTheDocument()
     expect(stopTimer).toHaveBeenCalledWith(startTimer.mock.results[0].value)
   })
 
@@ -234,7 +234,7 @@ describe('Ожидание, ошибки и отмена распознаван�
     expect(input).toBeEnabled()
     expect((input as HTMLInputElement).files?.[0]).toBe(file)
     await user.click(screen.getByRole('button', { name: 'Распознать квитанцию' }))
-    await screen.findByRole('heading', { name: 'Проверьте результат' })
+    await screen.findByRole('region', { name: 'Результат распознавания' })
     expect(inspect).toHaveBeenCalledTimes(2)
     expect(screen.queryByRole('alert')).not.toBeInTheDocument()
     expect(save).not.toHaveBeenCalled()
@@ -265,7 +265,7 @@ describe('Ожидание, ошибки и отмена распознаван�
       if (outcome === 'resolve') pending.resolve(inspection())
       else pending.reject(new Error('Запрос отменён'))
     })
-    expect(screen.queryByRole('heading', { name: 'Проверьте результат' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('region', { name: 'Результат распознавания' })).not.toBeInTheDocument()
     expect(screen.queryByRole('alert')).not.toBeInTheDocument()
     expect(save).not.toHaveBeenCalled()
   })
@@ -282,9 +282,11 @@ describe('Ожидание, ошибки и отмена распознаван�
     await user.click(screen.getByRole('button', { name: 'Распознать квитанцию' }))
     await act(async () => { old.resolve(inspection()) })
     expect(screen.getByRole('button', { name: 'Распознаём…' })).toBeDisabled()
-    expect(screen.queryByRole('heading', { name: 'Проверьте результат' })).not.toBeInTheDocument()
-    await act(async () => { current.resolve({ ...inspection(), filename: 'новая.pdf' }) })
-    expect(await screen.findByText('новая.pdf · Страниц: 1')).toBeInTheDocument()
+    expect(screen.queryByRole('region', { name: 'Результат распознавания' })).not.toBeInTheDocument()
+    const newResult = inspection()
+    newResult.parsed.address = 'Новая улица, д. 5'
+    await act(async () => { current.resolve(newResult) })
+    expect(await screen.findByText('Новая улица, д. 5')).toBeInTheDocument()
   })
 
   it('после отмены очищает поле файла и позволяет заново выбрать тот же PDF', async () => {
@@ -298,7 +300,7 @@ describe('Ожидание, ошибки и отмена распознаван�
     await chooseFile(user, file)
     expect(screen.getByRole('button', { name: 'Распознать квитанцию' })).toBeEnabled()
     await user.click(screen.getByRole('button', { name: 'Распознать квитанцию' }))
-    await screen.findByRole('heading', { name: 'Проверьте результат' })
+    await screen.findByRole('region', { name: 'Результат распознавания' })
     expect(inspect).toHaveBeenCalledTimes(2)
     await act(async () => { pending.resolve(inspection()) })
   })
@@ -379,7 +381,6 @@ describe('Проверка черновика и подтверждение', ()
 
   it('позволяет вручную заполнить пустой результат и предупреждает о неполном разборе', async () => {
     const empty = inspection()
-    empty.filename = null
     empty.status = 'needs_ocr'
     empty.truncated = true
     empty.parsed = {
@@ -388,7 +389,6 @@ describe('Проверка черновика и подтверждение', ()
     }
     inspect.mockResolvedValueOnce(empty)
     const { user } = await reviewReceipt()
-    expect(screen.getByText('квитанция.pdf · Страниц: 1')).toBeInTheDocument()
     expect(screen.getByText('Не удалось определить')).toBeInTheDocument()
     expect(screen.getByText(/Текст не удалось распознать/)).toBeInTheDocument()
     expect(screen.getByText(/Обработана только часть текста/)).toBeInTheDocument()
@@ -460,7 +460,7 @@ describe('Проверка черновика и подтверждение', ()
     expect(revokeUrl).toHaveBeenCalledWith('blob:old')
     expect(revokeUrl).not.toHaveBeenCalledWith('blob:new')
     await user.click(screen.getByRole('button', { name: 'Распознать квитанцию' }))
-    await screen.findByRole('heading', { name: 'Проверьте результат' })
+    await screen.findByRole('region', { name: 'Результат распознавания' })
     expect(screen.getByTitle('Загруженная квитанция')).toHaveAttribute('src', 'blob:new')
     unmount()
     expect(revokeUrl).toHaveBeenCalledWith('blob:new')

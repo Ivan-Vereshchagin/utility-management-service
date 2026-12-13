@@ -292,7 +292,6 @@ function AccrualCreateForm({
         {initialValues && serviceTypes && (
           <details className="receipt-category-totals" open>
             <summary>Суммы по категориям</summary>
-            <p>Суммы распределённых строк. Нераспределённый остаток показан отдельно.</p>
             <dl>
               {serviceTypes.map((service) => {
                 const amounts = lines.filter((line) => line.serviceTypeCode === service.code)
