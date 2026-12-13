@@ -279,6 +279,18 @@
   background: var(--surface);
 }
 
+.statistics-presets {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 20px;
+}
+
+.property-page .statistics-presets button {
+  margin-top: 0;
+}
+
 .statistics-filter {
   display: flex;
   flex-wrap: wrap;

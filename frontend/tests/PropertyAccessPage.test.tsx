@@ -125,6 +125,22 @@ describe('Доступ к разделу и создание приглашен�
     expect(screen.getByRole('button', { name: 'Создать код приглашения' })).toBeInTheDocument()
   })
 
+  it('копирует выданный код и предлагает ручное копирование при отказе браузера', async () => {
+    const { user } = await openCreate()
+    const writeText = vi.spyOn(navigator.clipboard, 'writeText')
+      .mockRejectedValueOnce(new Error('Доступ к буферу обмена запрещён'))
+      .mockResolvedValueOnce(undefined)
+    await user.click(screen.getByRole('button', { name: 'Создать код' }))
+    const copy = await screen.findByRole('button', { name: 'Скопировать код' })
+    await user.click(copy)
+    expect(await screen.findByRole('alert')).toHaveTextContent('скопируйте вручную')
+    expect(screen.getByText(issued.code)).toBeInTheDocument()
+    await user.click(copy)
+    expect(await screen.findByText('Код скопирован.')).toHaveAttribute('role', 'status')
+    expect(writeText.mock.calls).toEqual([[issued.code], [issued.code]])
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+  })
+
   it('ожидает ответ создания и блокирует повторную отправку и отмену', async () => {
     const pending = deferred<typeof issued>()
     issue.mockReturnValueOnce(pending.promise)

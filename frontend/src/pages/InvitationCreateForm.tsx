@@ -26,6 +26,37 @@ const expirationFormat = new Intl.DateTimeFormat('ru-RU', {
   timeStyle: 'short',
 })
 
+function IssuedInvitation({ invitation, onClose }: { invitation: InvitationIssued; onClose: () => void }) {
+  const [copyState, setCopyState] = useState<'idle' | 'copying' | 'copied' | 'failed'>('idle')
+
+  async function copyCode() {
+    setCopyState('copying')
+    try {
+      await navigator.clipboard.writeText(invitation.code)
+      setCopyState('copied')
+    } catch {
+      setCopyState('failed')
+    }
+  }
+
+  return (
+    <div className="invitation-issued">
+      <p>Код приглашения для роли «{invitation.role === 'reader' ? 'Читатель' : 'Редактор'}»:</p>
+      <code>{invitation.code}</code>
+      <p>Действует до {expirationFormat.format(new Date(invitation.expires_at))}.</p>
+      <p>Сохраните код сейчас: после закрытия его нельзя будет посмотреть снова.</p>
+      <div className="invitation-create-actions">
+        <button type="button" disabled={copyState === 'copying'} onClick={copyCode}>Скопировать код</button>
+        <button type="button" onClick={onClose}>Закрыть</button>
+      </div>
+      {copyState === 'copied' && <p role="status">Код скопирован.</p>}
+      {copyState === 'failed' && (
+        <p className="property-error" role="alert">Не удалось скопировать код. Выделите его и скопируйте вручную.</p>
+      )}
+    </div>
+  )
+}
+
 function InvitationCreateForm({ propertyId, onCreated, onUnauthorized, onNotFound }: Props) {
   const [open, setOpen] = useState(false)
   const [role, setRole] = useState<InvitationRole>('reader')
@@ -65,15 +96,7 @@ function InvitationCreateForm({ propertyId, onCreated, onUnauthorized, onNotFoun
   }
 
   if (issued !== null) {
-    return (
-      <div className="invitation-issued">
-        <p>Код приглашения для роли «{issued.role === 'reader' ? 'Читатель' : 'Редактор'}»:</p>
-        <code>{issued.code}</code>
-        <p>Действует до {expirationFormat.format(new Date(issued.expires_at))}.</p>
-        <p>Сохраните код сейчас: после закрытия его нельзя будет посмотреть снова.</p>
-        <button type="button" onClick={() => setIssued(null)}>Закрыть</button>
-      </div>
-    )
+    return <IssuedInvitation invitation={issued} onClose={() => setIssued(null)} />
   }
 
   if (!open) {
