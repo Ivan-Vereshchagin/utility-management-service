@@ -2,7 +2,6 @@ import { useEffect, useState } from 'react'
 import type { Dispatch, SetStateAction } from 'react'
 
 import { ApiError, apiRequest } from '../api/client'
-import { formatSum } from '../utils/money'
 
 type MonthlyTotal = {
   month: string
@@ -94,11 +93,7 @@ function MonthlyStatistics({
   const maximum = Math.max(...totals.map((item) => Number(item.total_amount)))
 
   return (
-    <>
-      <p className="statistics-total">
-        Итого за показанные месяцы: <strong>{formatSum(totals.map((item) => item.total_amount))}</strong>
-      </p>
-      <ul className="monthly-chart" aria-label="Начисления по месяцам">
+    <ul className="monthly-chart" aria-label="Начисления по месяцам">
         {totals.map((item) => {
           const amount = Number(item.total_amount)
           return (
@@ -123,8 +118,7 @@ function MonthlyStatistics({
             </li>
           )
         })}
-      </ul>
-    </>
+    </ul>
   )
 }
 

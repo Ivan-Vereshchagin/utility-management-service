@@ -107,9 +107,8 @@ function ServiceComparison({
 
   return (
     <div className="service-comparison">
-      <label htmlFor="comparison-service">Услуга</label>
       <select
-        id="comparison-service"
+        aria-label="Услуга"
         value={selectedCode}
         onChange={(event) => setSelectedCode(event.target.value)}
       >
@@ -118,9 +117,7 @@ function ServiceComparison({
           <option key={service.code} value={service.code}>{service.name}</option>
         ))}
       </select>
-      {!selectedCode ? (
-        <p>Выберите услугу для сравнения.</p>
-      ) : chartError?.key === key ? (
+      {!selectedCode ? null : chartError?.key === key ? (
         <div role="alert">
           <p>{chartError.message}</p>
           <button type="button" onClick={retryChart}>Повторить</button>

@@ -315,10 +315,6 @@
   flex-basis: 100%;
 }
 
-.statistics-filter-hint {
-  flex-basis: 100%;
-}
-
 .statistics-total strong {
   color: var(--text-h);
 }

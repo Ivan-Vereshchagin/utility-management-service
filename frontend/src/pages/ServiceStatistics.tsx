@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react'
 
 import { ApiError, apiRequest } from '../api/client'
-import { formatSum } from '../utils/money'
 
 type ServiceTotal = {
   service_type_code: string | null
@@ -19,11 +18,6 @@ type Props = {
 
 const rubles = new Intl.NumberFormat('ru-RU', { style: 'currency', currency: 'RUB' })
 const percentFormat = new Intl.NumberFormat('ru-RU', { maximumFractionDigits: 1 })
-const monthFormat = new Intl.DateTimeFormat('ru-RU', {
-  month: 'long',
-  year: 'numeric',
-  timeZone: 'UTC',
-})
 const serviceColors: Record<string, string> = {
   cold_water: '#0284c7',
   hot_water: '#dc2626',
@@ -106,13 +100,7 @@ function ServiceStatistics({ propertyId, reload, month, onUnauthorized, onNotFou
   })
 
   return (
-    <div className="service-distribution">
-      <p>
-        {monthFormat.format(new Date(`${month}T00:00:00Z`))}: {formatSum(
-          totals.map((item) => item.total_amount),
-        )}
-      </p>
-      <div className="service-distribution-content">
+    <div className="service-distribution-content">
         <div
           className="service-pie"
           style={{ background: `conic-gradient(${sectors.join(', ')})` }}
@@ -131,7 +119,6 @@ function ServiceStatistics({ propertyId, reload, month, onUnauthorized, onNotFou
             )
           })}
         </ul>
-      </div>
     </div>
   )
 }

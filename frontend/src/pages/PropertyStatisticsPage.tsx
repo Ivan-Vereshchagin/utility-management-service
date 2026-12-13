@@ -91,9 +91,6 @@ function StatisticsFilter({ source, initialRange, urlError, onApply }: {
           <button type="submit">Показать</button>
           <button type="button" onClick={() => applyRange({ start: '', end: '' })}>Сбросить</button>
         </div>
-        <p className="statistics-filter-hint">
-          Показаны месяцы, в которых есть начисления по объекту.
-        </p>
         {(filterError || urlError) && <p className="property-error" role="alert">{filterError || urlError}</p>}
       </form>
     </>
@@ -138,7 +135,6 @@ function PropertyStatisticsContent({
   return (
     <section className="property-statistics">
       <h2>Начисления по месяцам</h2>
-      <p>Месяцы определяются по месяцу учёта начислений.</p>
       <StatisticsFilter
         source={JSON.stringify([rawStart, rawEnd])}
         initialRange={{ start, end }}
