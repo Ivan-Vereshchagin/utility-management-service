@@ -228,7 +228,6 @@ function AccrualEditForm({ accrual, propertyId, onUpdated, onUnauthorized, delet
           </button>
         )}
       </div>
-      <p>Вся сумма учитывается в выбранном месяце.</p>
       <label htmlFor={`edit-accrual-total-${accrual.id}`}>Начислено, ₽</label>
       <input
         id={`edit-accrual-total-${accrual.id}`}

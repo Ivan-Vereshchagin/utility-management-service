@@ -590,6 +590,10 @@
   font: inherit;
 }
 
+.accrual-filter input[data-empty="true"]:not(:focus)::-webkit-datetime-edit {
+  opacity: 0;
+}
+
 .accrual-filter-actions {
   display: flex;
   flex-wrap: wrap;
@@ -678,6 +682,10 @@
 
 .property-page .accrual-edit-actions > button {
   margin-top: 0;
+}
+
+.accrual-edit-form + .accrual-edit-actions > button {
+  inline-size: min(8.5rem, 100%);
 }
 
 .accrual-edit-actions > .accrual-delete-confirmation {

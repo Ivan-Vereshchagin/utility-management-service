@@ -312,6 +312,7 @@ function PropertyPage() {
                   id="filter-period-start"
                   type="date"
                   value={filterStart}
+                  data-empty={filterStart === ''}
                   onChange={(event) => setFilterStart(event.target.value)}
                 />
               </div>
@@ -321,6 +322,7 @@ function PropertyPage() {
                   id="filter-period-end"
                   type="date"
                   value={filterEnd}
+                  data-empty={filterEnd === ''}
                   onChange={(event) => setFilterEnd(event.target.value)}
                 />
               </div>

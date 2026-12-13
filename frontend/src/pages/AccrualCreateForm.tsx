@@ -207,7 +207,6 @@ function AccrualCreateForm({
             </button>
           )}
         </div>
-        <p>Вся сумма учитывается в выбранном месяце.</p>
         <label htmlFor="accrual-total-amount">Начислено, ₽</label>
         <input
           id="accrual-total-amount"
