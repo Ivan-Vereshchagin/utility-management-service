@@ -29,6 +29,24 @@ def test_monthly_charge_is_selected_instead_of_debt_and_final_payment(label):
     assert parsed.address == "г. Примерный, ул. Жилая, д. 1"
 
 
+@pytest.mark.parametrize("summary", [
+    "за период по услугам/взносам: 200.00",
+    "Всего начислено за период по услугам/взносам:\n200,00",
+])
+def test_recognizes_period_and_current_charges_in_epd_summary(summary):
+    parsed = parse_receipt_text(f"""Поступило за апрель 2022: 100.00
+Платёжный документ за период: май 2022
+Адрес: К оплате: 500.00
+{summary}
+Долг: 290.00
+Пени: 10.00
+К оплате: 500.00
+""")
+    assert (parsed.period_start, parsed.period_end) == (date(2022, 5, 1), date(2022, 5, 31))
+    assert parsed.total_amount == "200.00"
+    assert parsed.address is None
+
+
 @pytest.mark.parametrize(("name", "category"), [
     ("Водоотведение ОДН", "sewerage"),
     ("ОДН ХВС", "cold_water"),

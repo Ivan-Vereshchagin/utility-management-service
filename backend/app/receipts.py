@@ -13,7 +13,7 @@ import pypdfium2 as pdfium
 from rapidocr import ModelType, OCRVersion, RapidOCR
 
 from app.auth import RegisterResponse, get_current_user
-from app.receipt_layout import extract_charge_lines, merge_service_names
+from app.receipt_layout import extract_address, extract_charge_lines, merge_service_names
 from app.receipt_ocr import upright_image
 from app.receipt_pdf import embedded_text_layout
 from app.receipt_parser import ParsedReceipt, ParsedServiceLine, parse_receipt_text
@@ -128,6 +128,7 @@ def inspect_pdf(
         rendering_ms = 0
         recognition_ms = 0
         service_lines: list[ParsedServiceLine] = []
+        layout_address = None
         pdfium_document: pdfium.PdfDocument | None = None
         try:
             for number, page in enumerate(reader.pages, start=1):
@@ -140,6 +141,7 @@ def inspect_pdf(
                 source: Literal["embedded", "ocr"] = "embedded"
                 rotation = 0
                 layout_lines = None
+                page_address = None
                 if not text.strip():
                     if pdfium_document is None:
                         pdfium_document = pdfium.PdfDocument(content)
@@ -156,11 +158,15 @@ def inspect_pdf(
                         pdfium_document = pdfium.PdfDocument(content)
                     layout_texts, layout_boxes = embedded_text_layout(pdfium_document, number - 1)
                     layout_lines = extract_charge_lines(layout_texts, layout_boxes)
+                    if layout_address is None:
+                        page_address = extract_address(layout_texts, layout_boxes)
                     extraction_ms += round((perf_counter() - layout_start) * 1000)
                 if len(text) > remaining:
                     text = text[:remaining]
                     truncated = True
                     layout_lines = None
+                    page_address = None
+                layout_address = layout_address or page_address
                 service_lines.extend(layout_lines if layout_lines is not None else parse_receipt_text(text).lines)
                 pages.append(PageText(number=number, text=text, source=source, rotation=rotation))
                 remaining -= len(text)
@@ -173,6 +179,8 @@ def inspect_pdf(
         raise HTTPException(status_code=422, detail="Не удалось прочитать PDF") from exc
 
     parsed = parse_receipt_text("\n".join(page.text for page in pages), service_lines=service_lines)
+    if parsed.address is None:
+        parsed.address = layout_address
     total_ms = round((perf_counter() - request_start) * 1000)
     return PdfInspection(
         filename=file.filename,

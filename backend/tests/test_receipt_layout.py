@@ -1,6 +1,6 @@
 import unittest
 
-from app.receipt_layout import extract_charge_lines, merge_service_names
+from app.receipt_layout import extract_address, extract_charge_lines, merge_service_names
 from app.receipt_parser import parse_receipt_text
 
 
@@ -113,6 +113,46 @@ class ReceiptLayoutTests(unittest.TestCase):
         boxes.append(rectangle(330, 0, 370, 10))
         rows = extract_charge_lines(texts, boxes)
         self.assertEqual([row.amount for row in rows], ["100.00", "100.00"])
+
+    def test_reads_full_column_headers_and_uses_charge_for_the_period(self):
+        for split_headers in (False, True):
+            with self.subTest(split_headers=split_headers):
+                cells = [
+                    ("Вид услуги", 10, 0, 100),
+                    ("Ед.", 182, 0, 24),
+                    ("Сумма", 300, 0, 50),
+                    ("Начислено без учёта льготы", 380, 0, 95),
+                    ("К оплате за расчётный период", 655, 0, 140),
+                    ("История платежей", 820, 0, 100),
+                    ("Отопление СОИ", 10, 45, 99),
+                    ("Гкал", 190, 45, 40),
+                    ("120,00", 300, 45, 50),
+                    ("25,00", 400, 45, 45),
+                    ("150,00", 535, 45, 50),
+                    ("175,00", 710, 45, 50),
+                    ("200,00", 850, 45, 50),
+                    ("Всего начислено за период по услугам/взносам:", 300, 75, 210),
+                    ("Отопление", 10, 105, 70),
+                    ("999,00", 535, 105, 50),
+                ]
+                if split_headers:
+                    cells.extend([
+                        ("Итого начислено за", 515, 0, 90), ("период, руб.", 520, 12, 80),
+                    ])
+                else:
+                    cells.append(("Начислено за расчётный период, руб.", 480, 0, 160))
+                texts = [label for label, *_ in cells]
+                boxes = [rectangle(x, y, x + width, y + 10) for _, x, y, width in cells]
+                rows = extract_charge_lines(texts, boxes)
+                self.assertIsNotNone(rows)
+                self.assertEqual([(row.service_type_code, row.amount) for row in rows], [("heating", "150.00")])
+
+    def test_reads_address_in_two_lines_without_taking_text_from_the_next_column(self):
+        texts = ["Адрес:", "К оплате: 300,00", "г. Примерный, ул. Жилая,", "д. 7, кв. 8", "Долг: 100,00"]
+        boxes = [rectangle(20, 10, 50, 20), rectangle(300, 10, 390, 20), rectangle(60, 10, 240, 20),
+                 rectangle(60, 22, 130, 32), rectangle(300, 22, 390, 32)]
+        self.assertEqual(extract_address(texts, boxes), "г. Примерный, ул. Жилая, д. 7, кв. 8")
+        self.assertIsNone(extract_address(texts[:2], boxes[:2]))
 
 
 if __name__ == "__main__":

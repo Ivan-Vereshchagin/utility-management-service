@@ -38,7 +38,7 @@ INLINE_SERVICE_ROW = re.compile(
 SERVICE_ALIASES = {
     "cold_water": {"холодная вода", "холодное водоснабжение", "хвс"},
     "hot_water": {"горячая вода", "горячее водоснабжение", "гвс", "хвс на гвс", "хвс для гвс", "тэ на гвс", "подогрев воды", "подогрев гвс", "нагрев хвс для нужд гвс"},
-    "sewerage": {"водоотведение", "отведение сточных вод", "канализация"},
+    "sewerage": {"водоотведение", "отведение сточных вод", "отведение сточных вод хвс", "отведение сточных вод гвс", "канализация"},
     "electricity": {"электроэнергия", "электроснабжение"},
     "heating": {"отопление"},
     "gas": {"газ", "газоснабжение"},
@@ -104,7 +104,7 @@ def service_code(label: str) -> str | None:
     normalized = normalize_label(label)
     normalized = re.sub(r"\s*\((?:день|ночь)\)$", "", normalized)
     normalized = re.sub(r"^(?:сои|одн)\s*[-–—]?\s*", "", normalized)
-    normalized = re.sub(r"\s+(?:на\s+)?одн$", "", normalized)
+    normalized = re.sub(r"\s+(?:на\s+)?(?:одн|сои)$", "", normalized)
     resource = re.fullmatch(r"ком\.?\s*ресурс\s+(.+?)\s+на\s+сод\.?\s*общ\.?\s*им[-.]ва", normalized)
     if resource:
         normalized = resource.group(1)
@@ -129,9 +129,12 @@ def find_total(lines: list[str]) -> str | None:
     inline: list[Decimal] = []
     adjacent: list[Decimal] = []
     month_names = "|".join(MONTHS)
+    period_services = r"за период по (?:услугам(?:\s*/\s*взносам)?|взносам)"
     for index, line in enumerate(lines):
         match = re.fullmatch(
-            rf"(?:начислено(?:\s+за\s+(?:текущий месяц|расчетный период|(?:{month_names})\s+\d{{4}}))?|к оплате за текущий месяц)\s*:?\s*(.*)",
+            rf"(?:(?:всего\s+|итого\s+)?начислено\s+{period_services}|{period_services}\s*(?=:)|"
+            rf"начислено(?:\s+за\s+(?:текущий месяц|расч[её]тный период|(?:{month_names})\s+\d{{4}}))?|"
+            r"к оплате за текущий месяц)\s*:?\s*(.*)",
             line, re.IGNORECASE,
         )
         if not match:
@@ -166,6 +169,8 @@ def find_address(lines: list[str]) -> str | None:
         address = (match.group(2) or "").strip()
         if not address and index + 1 < len(lines):
             address = lines[index + 1]
+        if normalize_label(address).startswith(("к оплате", "итого к оплате")):
+            continue
         if address and (match.group(1) or not provider_context):
             completeness = 2 if re.search(r"\b(?:ул\.?|улица|пр-кт|проспект|д\.)\s", address, re.IGNORECASE) else 0
             candidates.append((completeness + (2 if match.group(1) else int(payer_context)), address))
@@ -178,6 +183,7 @@ def find_period(lines: list[str]) -> tuple[date | None, date | None]:
     month_names = "|".join(MONTHS)
     # Сначала ищем явно указанный период, затем отдельный заголовок месяца.
     for pattern in (
+        rf"\b(?:за\s+период|расч[её]тный\s+период)\s*:\s*({month_names})\s+(\d{{4}})\b",
         rf"\bза\s+({month_names})\s+(\d{{4}})\b",
         rf"^({month_names})\s+(\d{{4}})(?:\s*г\.?)?$",
     ):
