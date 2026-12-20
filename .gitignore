@@ -45,6 +45,7 @@ htmlcov/
 .cache
 nosetests.xml
 coverage.xml
+coverage.json
 *.cover
 *.py.cover
 *.lcov
@@ -218,3 +219,10 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+.python-version
+pyproject.toml
+uv.lock
+compose.yaml
+!backend/pyproject.toml
+!backend/uv.lock

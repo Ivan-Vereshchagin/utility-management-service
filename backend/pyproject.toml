@@ -1,0 +1,52 @@
+[project]
+name = "utility-management-backend"
+version = "0.1.0"
+description = "API for managing utility charges"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "alembic>=1.16,<2.0",
+    "fastapi>=0.115,<1.0",
+    "email-validator>=2.2,<3.0",
+    "pydantic-settings>=2.6,<3.0",
+    "pwdlib[argon2]>=0.2,<1.0",
+    "pyjwt>=2.10,<3.0",
+    "psycopg[binary]>=3.2,<4.0",
+    "sqlalchemy>=2.0,<2.1",
+    "uvicorn>=0.30,<1.0",
+    "pypdf>=7,<8",
+    "python-multipart>=0.0.20,<1",
+    "pypdfium2>=5.15.2,<6",
+    "pillow>=13,<14",
+    "rapidocr>=3.10,<4",
+    "onnxruntime>=1.31,<2",
+]
+
+[tool.uv]
+package = false
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+addopts = [
+    "-ra",
+    "--strict-markers",
+    "--cov=app",
+    "--cov-report=term-missing",
+    "--cov-report=html",
+    "--cov-report=xml",
+    "--cov-report=json",
+]
+
+[tool.coverage.run]
+branch = true
+
+[tool.coverage.report]
+precision = 1
+skip_empty = true
+
+[dependency-groups]
+dev = [
+    "httpx2>=2.18.1,<3",
+    "pytest>=9.2,<10",
+    "pytest-cov>=7.1,<8",
+]
